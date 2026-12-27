@@ -100,7 +100,8 @@ class ReflexionMemory:
         all_memories = self.short_term_memory + self.long_term_memory
         for memory in all_memories:
             relevance = self._calculate_relevance(memory, task)
-            scored_memories.append((memory, relevance))
+            if relevance > 0:
+                scored_memories.append((memory, relevance))
 
         # Sort by relevance score (descending)
         scored_memories.sort(key=lambda x: x[1], reverse=True)
