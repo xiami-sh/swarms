@@ -108,3 +108,22 @@ def test_usage_sums_every_agent_call_across_runs(monkeypatch):
         "reasoning_tokens": 0,
         "total_tokens": 12 * len(calls),
     }
+
+
+def test_memory_returns_only_matches_in_relevance_order() -> None:
+    """Exclude unrelated memories even when the limit has room."""
+    memory = ReflexionAgent(
+        agent_name="recall", model_name="gpt-5.4", max_loops=1
+    ).memory
+    partial = {"task": "orbits", "reflection": "Kepler"}
+    exact = {"task": "Kepler laws"}
+    memory.add_short_term_memory({"task": "bake bread"})
+    memory.add_short_term_memory(partial)
+    memory.add_long_term_memory(exact)
+
+    for task, limit, expected in [
+        ("paint portraits", 5, []),
+        ("kepler laws", 5, [exact, partial]),
+        ("kepler laws", 1, [exact]),
+    ]:
+        assert memory.get_relevant_memories(task, limit) == expected
